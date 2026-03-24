@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WXY App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.9rem;
+      margin-bottom: 32px;
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 10px;
+    }
+
+    .response-box {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.8);
+      min-height: 52px;
+      line-height: 1.6;
+      transition: all 0.3s ease;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 12px;
+    }
+
+    button:hover { opacity: 0.88; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus { border-color: #7c3aed; }
+    input[type="text"]::placeholder { color: rgba(255,255,255,0.3); }
+
+    .tag {
+      display: inline-block;
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid rgba(124, 58, 237, 0.4);
+      color: #a78bfa;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="tag">✦ LIVE</span>
+    <h1>WXY App</h1>
+    <p class="subtitle">프론트엔드 ↔ 백엔드 연동 데모</p>
+
+    <!-- Hello API -->
+    <div class="section">
+      <div class="section-title">GET /api/hello</div>
+      <div class="response-box" id="hello-box">버튼을 눌러 서버에서 인사를 받아보세요.</div>
+      <button id="hello-btn" onclick="fetchHello()">👋 인사 요청</button>
+    </div>
+
+    <!-- Echo API -->
+    <div class="section">
+      <div class="section-title">POST /api/echo</div>
+      <div class="input-row">
+        <input type="text" id="echo-input" placeholder="메시지를 입력하세요..." />
+        <button onclick="fetchEcho()">📨 전송</button>
+      </div>
+      <div class="response-box" id="echo-box" style="margin-top:12px">서버 응답이 여기에 표시됩니다.</div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_URL = 'http://localhost:3000';
+
+    async function fetchHello() {
+      const box = document.getElementById('hello-box');
+      box.textContent = '불러오는 중...';
+      try {
+        const res = await fetch(`${BASE_URL}/api/hello`);
+        const data = await res.json();
+        box.textContent = `${data.message}  (${data.time})`;
+      } catch {
+        box.textContent = '❌ 서버에 연결할 수 없습니다.';
+      }
+    }
+
+    async function fetchEcho() {
+      const input = document.getElementById('echo-input');
+      const box = document.getElementById('echo-box');
+      const text = input.value.trim();
+      if (!text) { box.textContent = '⚠️ 메시지를 먼저 입력해주세요.'; return; }
+      box.textContent = '전송 중...';
+      try {
+        const res = await fetch(`${BASE_URL}/api/echo`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        box.textContent = data.echo ?? data.error;
+      } catch {
+        box.textContent = '❌ 서버에 연결할 수 없습니다.';
+      }
+    }
+
+    document.getElementById('echo-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') fetchEcho();
+    });
+  </script>
+</body>
+</html>
